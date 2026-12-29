@@ -22,12 +22,6 @@
     }
     button { background: var(--accent); border-color: #0369a1; font-weight: 600; cursor: pointer; }
     button.secondary { background: #334155; border-color: #475569; }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .badge { padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .badge.is-idle, .badge.is-synced { background: #14532d; color: #bbf7d0; }
-    .badge.is-pending, .badge.is-syncing { background: #713f12; color: #fef08a; }
-    .badge.is-offline { background: #334155; color: #e2e8f0; }
-    .badge.is-error { background: #7f1d1d; color: #fecaca; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
     section { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
     h2 { margin: 0 0 10px; font-size: 16px; }
@@ -44,14 +38,13 @@
   <header>
     <div>
       <strong>CRM Ремонт Телефонів</strong>
-      <div style="font-size:12px;color:var(--muted)">Автосинк: дебаунс, черга, ретраї, офлайн-буфер</div>
+      <div style="font-size:12px;color:var(--muted)">Ручна синхронізація з Google Sheets</div>
     </div>
     <div class="toolbar">
       <input id="execUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" style="min-width:270px" />
       <button id="saveUrl" class="secondary" type="button">Зберегти URL</button>
       <button id="pullBtn" class="secondary" type="button">↓ Завантажити з Sheets</button>
-      <span id="syncBadge" class="badge is-idle">Sheets: готово</span>
-      <button id="forceSyncBtn" type="button">Відправити в Sheets</button>
+      <button id="pushBtn" type="button">↑ Відправити в Sheets</button>
     </div>
   </header>
 
@@ -84,167 +77,28 @@
   <script>
     const STATE_KEY = 'crm_repair_state_v1';
     const URL_KEY = 'crm_sheets_exec_url';
-    const DEBOUNCE_MS = 700;
 
     let state = loadState() || {
       repairs: [],
-      parts: [
-        { ID: 'bat-12', 'Назва запчастини': 'АКБ', Модель: 'iPhone 12', 'Кількість': 0, 'Закупівельна ціна (₴)': 872 },
-        { ID: 'bat-12m', 'Назва запчастини': 'АКБ', Модель: 'iPhone 12 Mini', 'Кількість': 2, 'Закупівельна ціна (₴)': 734 },
-        { ID: 'bat-14pm', 'Назва запчастини': 'АКБ', Модель: 'iPhone 14 Pro Max', 'Кількість': 3, 'Закупівельна ціна (₴)': 1148 }
-      ],
-      users: [
-        { Пароль: '2299', Роль: 'admin', "Ім'я": 'Влад' },
-        { Пароль: '1222', Роль: 'client', "Ім'я": 'Андрій' },
-        { Пароль: '3133', Роль: 'client', "Ім'я": 'Артем' }
-      ]
+      parts: [],
+      users: []
     };
-
-    const sync = (() => {
-      let timer = null;
-      let queue = Promise.resolve();
-      let isHydrating = false;
-      let inFlight = false;
-      let dirty = false;
-      let status = 'idle';
-      let lastError = '';
-      let lastAt = null;
-
-      const getUrl = () => (localStorage.getItem(URL_KEY) || '').trim();
-
-      function setBadge(nextStatus, err = '') {
-        status = nextStatus;
-        lastError = err;
-        const badge = document.getElementById('syncBadge');
-        const btn = document.getElementById('forceSyncBtn');
-        if (btn) btn.disabled = inFlight;
-        if (!badge) return;
-
-        const t = lastAt ? lastAt.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
-        const labels = {
-          idle: 'Sheets: готово',
-          pending: 'Sheets: очікує…',
-          syncing: 'Sheets: відправка…',
-          synced: `Sheets: ок (${t})`,
-          offline: 'Sheets: офлайн (в черзі)',
-          error: `Sheets: помилка${err ? ` — ${err}` : ''}`,
-        };
-        badge.textContent = labels[status] || labels.idle;
-        badge.className = `badge is-${status}`;
-      }
-
-      const payload = (reason) => ({
-        action: 'syncAll',
-        reason,
-        timestamp: new Date().toISOString(),
-        sheets: {
-          'Ремонти': state.repairs,
-          'Запчастини': state.parts,
-          'Користувачі': state.users,
-        },
-      });
-
-      async function pushWithRetry(reason, retries = 2) {
-        const url = getUrl();
-        if (!url) return setBadge('error', 'немає /exec URL');
-        if (!navigator.onLine) return setBadge('offline');
-
-        inFlight = true;
-        setBadge('syncing');
-        const body = JSON.stringify(payload(reason));
-
-        try {
-          for (let attempt = 0; attempt <= retries; attempt++) {
-            try {
-              const res = await fetch(url, {
-                method: 'POST',
-                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body,
-              });
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
-              const txt = await res.text();
-              if (txt) {
-                const parsed = JSON.parse(txt);
-                if (parsed.ok === false) throw new Error(parsed.error || 'Apps Script error');
-              }
-              dirty = false;
-              lastAt = new Date();
-              setBadge('synced');
-              return;
-            } catch (err) {
-              if (attempt === retries) {
-                setBadge('error', err.message || 'збій');
-                throw err;
-              }
-              await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
-            }
-          }
-        } finally {
-          inFlight = false;
-          setBadge(status, lastError);
-        }
-      }
-
-      function enqueue(reason, force) {
-        const job = () => pushWithRetry(reason).catch(err => { if (force) throw err; });
-        queue = queue.then(job, job);
-        return queue;
-      }
-
-      function schedule(reason = 'auto') {
-        if (isHydrating) return;
-        dirty = true;
-        setBadge(navigator.onLine ? 'pending' : 'offline');
-        clearTimeout(timer);
-        timer = setTimeout(() => enqueue(reason, false), DEBOUNCE_MS);
-      }
-
-      function forceSync(reason = 'manual') {
-        clearTimeout(timer);
-        return enqueue(reason, true);
-      }
-
-      async function hydrate(fn) {
-        isHydrating = true;
-        clearTimeout(timer);
-        try {
-          await fn();
-          dirty = false;
-          lastAt = new Date();
-          setBadge('synced');
-        } finally {
-          isHydrating = false;
-        }
-      }
-
-      window.addEventListener('online', () => { if (dirty) enqueue('reconnect', false); });
-      window.addEventListener('beforeunload', () => {
-        const url = getUrl();
-        if (url && dirty && !isHydrating && navigator.sendBeacon) {
-          navigator.sendBeacon(url, new Blob([JSON.stringify(payload('unload'))], { type: 'text/plain;charset=utf-8' }));
-        }
-      });
-
-      return { schedule, forceSync, hydrate, setBadge };
-    })();
 
     function loadState() {
       try { return JSON.parse(localStorage.getItem(STATE_KEY) || 'null'); } catch { return null; }
     }
-    function saveState() { localStorage.setItem(STATE_KEY, JSON.stringify(state)); }
+    function saveState() {
+      localStorage.setItem(STATE_KEY, JSON.stringify(state));
+    }
+    function getUrl() {
+      return (localStorage.getItem(URL_KEY) || '').trim();
+    }
     function toast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.style.display = 'block';
       clearTimeout(el._t);
       el._t = setTimeout(() => { el.style.display = 'none'; }, 2500);
-    }
-
-    function commit(reason, fn) {
-      fn();
-      saveState();
-      render();
-      sync.schedule(reason);
     }
 
     function render() {
@@ -269,8 +123,8 @@
         const price = Number(p['Закупівельна ціна (₴)'] || 0);
         return `
           <tr>
-            <td>${p.ID}</td>
-            <td>${p['Модель']}</td>
+            <td>${p.ID || ''}</td>
+            <td>${p['Модель'] || ''}</td>
             <td>
               <button class="secondary" type="button" onclick="stepQty(${i}, -1)">-</button>
               <span style="margin:0 6px">${qty}</span>
@@ -283,66 +137,87 @@
       }).join('');
     }
 
-    window.setStatus = (i, v) => commit('status', () => { state.repairs[i]['Статус замовлення'] = v; });
-    window.togglePay = (i) => commit('payment', () => {
+    window.setStatus = (i, v) => { state.repairs[i]['Статус замовлення'] = v; saveState(); render(); };
+    window.togglePay = (i) => {
       state.repairs[i]['Оплата'] = state.repairs[i]['Оплата'] === 'Оплачено' ? 'Не оплачено' : 'Оплачено';
-    });
-    window.delRepair = (i) => commit('delete', () => { state.repairs.splice(i, 1); });
-    window.stepQty = (i, d) => commit('qty', () => {
+      saveState(); render();
+    };
+    window.delRepair = (i) => { state.repairs.splice(i, 1); saveState(); render(); };
+    window.stepQty = (i, d) => {
       state.parts[i]['Кількість'] = Math.max(0, Number(state.parts[i]['Кількість'] || 0) + d);
-    });
+      saveState(); render();
+    };
 
     document.getElementById('addRepair').addEventListener('click', () => {
       const client = document.getElementById('rClient').value.trim() || 'Клієнт';
       const model = document.getElementById('rModel').value.trim() || 'iPhone 13';
       const price = Number(document.getElementById('rPrice').value || 0);
-      commit('create', () => {
-        state.repairs.unshift({
-          ID: Math.random().toString(36).slice(2, 15),
-          Дата: new Date().toISOString().slice(0, 10),
-          Модель: model,
-          'IMEI (4)': '', Проблема: '', Комплектація: '', 'Примітка до комплектації': '',
-          Послуги: `Ремонт (${price} ₴)`, Запчастини: '',
-          'Статус замовлення': 'Прийнято в роботу', Оплата: 'Не оплачено',
-          'Вартість робіт (₴)': price, 'Собівартість (₴)': 0, 'Чистий прибуток (₴)': price,
-          JSON_Послуги: '[]', JSON_Запчастини: '[]', JSON_Комплектація: '[]',
-          Клієнт: client
-        });
+      state.repairs.unshift({
+        ID: Math.random().toString(36).slice(2, 15),
+        Дата: new Date().toISOString().slice(0, 10),
+        Модель: model,
+        'IMEI (4)': '', Проблема: '', Комплектація: '', 'Примітка до комплектації': '',
+        Послуги: `Ремонт (${price} ₴)`, Запчастини: '',
+        'Статус замовлення': 'Прийнято в роботу', Оплата: 'Не оплачено',
+        'Вартість робіт (₴)': price, 'Собівартість (₴)': 0, 'Чистий прибуток (₴)': price,
+        JSON_Послуги: '[]', JSON_Запчастини: '[]', JSON_Комплектація: '[]',
+        Клієнт: client
       });
+      saveState();
+      render();
       document.getElementById('rClient').value = '';
       document.getElementById('rModel').value = '';
       document.getElementById('rPrice').value = '';
     });
 
     document.getElementById('saveUrl').addEventListener('click', () => {
-      const url = document.getElementById('execUrl').value.trim();
-      localStorage.setItem(URL_KEY, url);
-      sync.setBadge(url ? 'idle' : 'error', url ? '' : 'немає /exec URL');
+      localStorage.setItem(URL_KEY, document.getElementById('execUrl').value.trim());
       toast('URL збережено');
     });
 
-    document.getElementById('forceSyncBtn').addEventListener('click', async () => {
-      try { await sync.forceSync('manual'); toast('Відправлено в Sheets'); }
-      catch (e) { toast(`Помилка: ${e.message}`); }
-    });
-
     document.getElementById('pullBtn').addEventListener('click', async () => {
-      const url = (localStorage.getItem(URL_KEY) || '').trim();
+      const url = getUrl();
       if (!url) return toast('Спочатку вкажіть URL /exec');
-      await sync.hydrate(async () => {
-        const res = await fetch(url);
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Помилка імпорту');
+      try {
+        const res = await fetch(`${url}?t=${Date.now()}`, { cache: 'no-store' });
+        const text = await res.text();
+        const data = JSON.parse(text);
+        if (!data.ok) throw new Error(data.error || 'Помилка завантаження');
         state = { repairs: data.repairs || [], parts: data.parts || [], users: data.users || [] };
         saveState();
         render();
-        toast('Завантажено з Sheets');
-      });
+        toast('Дані завантажено з Sheets');
+      } catch (e) {
+        toast(`Помилка: ${e.message}`);
+      }
     });
 
-    const saved = localStorage.getItem(URL_KEY) || '';
-    document.getElementById('execUrl').value = saved;
-    sync.setBadge(saved ? 'idle' : 'error', saved ? '' : 'немає /exec URL');
+    document.getElementById('pushBtn').addEventListener('click', async () => {
+      const url = getUrl();
+      if (!url) return toast('Спочатку вкажіть URL /exec');
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'syncAll',
+            sheets: {
+              'Ремонти': state.repairs,
+              'Запчастини': state.parts,
+              'Користувачі': state.users,
+            }
+          }),
+        });
+        const text = await res.text();
+        const data = JSON.parse(text);
+        if (!data.ok) throw new Error(data.error || 'Помилка відправки');
+        toast('Дані відправлено в Sheets');
+      } catch (e) {
+        toast(`Помилка: ${e.message}`);
+      }
+    });
+
+    document.getElementById('execUrl').value = getUrl();
     render();
   </script>
 </body>
