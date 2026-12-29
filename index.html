@@ -699,7 +699,8 @@
         services: [{ name: "Скло камери", price: 300 }],
         usedParts: [{ partId: "p4", name: "Скло камери (iPhone 15 Pro)", qty: 1, cost: 90 }],
         orderStatus: "Готово",
-        paid: true
+        paid: true,
+        stockDeducted: true
       }
     ]
   };
@@ -1177,16 +1178,28 @@
       paid: document.getElementById("repPaid").value === "true"
     };
 
+    const DONE_STATUSES = ["Готово", "Їде до відправника"];
+    const shouldDeduct = DONE_STATUSES.includes(item.orderStatus) || Boolean(item.paid);
     if (id) {
       const idx = state.repairs.findIndex(x => x.id === id);
       if (idx !== -1) {
-        returnStockForParts(state.repairs[idx].usedParts);
+        const prev = state.repairs[idx];
+        if (prev.stockDeducted) {
+          returnStockForParts(prev.usedParts);
+        }
+        item.stockDeducted = shouldDeduct;
+        if (shouldDeduct) {
+          deductStockForParts(item.usedParts);
+        }
         state.repairs[idx] = item;
       }
     } else {
+      item.stockDeducted = shouldDeduct;
+      if (shouldDeduct) {
+        deductStockForParts(item.usedParts);
+      }
       state.repairs.unshift(item);
     }
-    deductStockForParts(item.usedParts);
     saveState();
     document.getElementById("repairModal").classList.add("hidden");
     renderRepairs();
@@ -1416,6 +1429,11 @@
         const r = state.repairs.find(x => x.id === t.dataset.togglePay);
         if (r) {
           r.paid = !r.paid;
+          if (r.paid && !r.stockDeducted) {
+            deductStockForParts(r.usedParts);
+            r.stockDeducted = true;
+            renderParts();
+          }
           saveState();
           renderRepairs();
           showToast(r.paid ? "Переміщено в архів" : "Повернуто в активні");
@@ -1478,10 +1496,25 @@
       if (el.dataset.inlineStatus) {
         const r = state.repairs.find(x => x.id === el.dataset.inlineStatus);
         if (r) {
+          const DONE_STATUSES = ["Готово", "Їде до відправника"];
+          const prevStatus = r.orderStatus;
           r.orderStatus = el.value;
+          const nowDone = DONE_STATUSES.includes(r.orderStatus) || Boolean(r.paid);
+          if (nowDone && !r.stockDeducted) {
+            deductStockForParts(r.usedParts);
+            r.stockDeducted = true;
+            renderParts();
+            showToast("Статус оновлено, запчастини списано");
+          } else if (!nowDone && r.stockDeducted && DONE_STATUSES.includes(prevStatus)) {
+            returnStockForParts(r.usedParts);
+            r.stockDeducted = false;
+            renderParts();
+            showToast("Статус оновлено, запчастини повернуто на склад");
+          } else {
+            showToast("Статус оновлено");
+          }
           saveState();
           renderRepairs();
-          showToast("Статус оновлено");
         }
       }
       if (el.dataset.upStock !== undefined) {
