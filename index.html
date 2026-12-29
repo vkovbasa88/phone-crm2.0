@@ -41,6 +41,7 @@
 
     .hidden { display: none !important; }
 
+    /* Login Screen */
     #loginScreen {
       min-height: 100vh;
       display: flex;
@@ -71,8 +72,10 @@
       outline: none; background: #fafafa; margin-bottom: 12px;
     }
     .login-input:focus { border-color: var(--primary); background: #fff; }
+    .login-hint { font-size: 12px; color: var(--muted); margin-top: 14px; line-height: 1.5; }
     .login-error { color: var(--danger); font-size: 13px; margin-top: 8px; min-height: 18px; }
 
+    /* App Header */
     .topbar {
       position: sticky; top: 0; z-index: 20;
       background: rgba(242,242,247,0.9);
@@ -91,6 +94,7 @@
 
     .container { max-width: 720px; margin: 0 auto; padding: 14px 14px 20px; }
 
+    /* Cards & Summary */
     .card {
       background: var(--card); border-radius: var(--radius);
       padding: 14px; box-shadow: var(--shadow); margin-bottom: 12px;
@@ -107,6 +111,7 @@
     .stat-val.orange { color: #c46f00; }
     .stat-val.blue { color: var(--primary); }
 
+    /* Segmented controls */
     .segmented {
       display: flex; background: var(--bg); border-radius: 10px; padding: 3px; gap: 3px; margin-bottom: 10px;
     }
@@ -118,6 +123,7 @@
       background: var(--card); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08);
     }
 
+    /* Inputs & Buttons */
     input, select, textarea {
       width: 100%; padding: 10px 12px; font-size: 15px;
       border: 1px solid var(--border); border-radius: 10px; background: #fff; color: var(--text);
@@ -137,6 +143,7 @@
     .btn-block { width: 100%; }
     .btn-sm { padding: 6px 10px; font-size: 13px; border-radius: 8px; }
 
+    /* Filters */
     .filter-row {
       display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px;
       -webkit-overflow-scrolling: touch;
@@ -149,6 +156,7 @@
     }
     .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    /* Repair Card */
     .repair-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
     .repair-title { font-size: 16px; font-weight: 700; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .imei-badge {
@@ -194,6 +202,7 @@
 
     .card-actions { display: flex; gap: 6px; margin-top: 10px; }
 
+    /* Bottom Nav */
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
       background: rgba(255,255,255,0.95);
@@ -209,6 +218,7 @@
     .nav-btn span.ico { font-size: 20px; }
     .nav-btn.active { color: var(--primary); }
 
+    /* FAB */
     .fab {
       position: fixed; right: 18px; bottom: 78px; z-index: 25;
       width: 54px; height: 54px; border-radius: 50%;
@@ -217,6 +227,7 @@
       display: flex; align-items: center; justify-content: center;
     }
 
+    /* Modal */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.45);
       display: flex; align-items: flex-end; justify-content: center;
@@ -261,6 +272,7 @@
       display: flex; justify-content: space-between; font-size: 14px; font-weight: 600;
     }
 
+    /* Toast */
     #toast {
       position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
       background: #1c1c1e; color: #fff; padding: 10px 16px; border-radius: 12px;
@@ -269,12 +281,20 @@
     }
     #toast.show { opacity: 1; }
     .empty { text-align: center; color: var(--muted); padding: 28px 10px; font-size: 14px; }
+    .cat-group { margin-bottom: 14px; }
+    .cat-header {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      text-transform: uppercase; letter-spacing: 0.4px;
+      padding: 4px 4px 8px;
+    }
   </style>
 </head>
 <body>
 
 <div id="toast"></div>
 
+<!-- LOGIN SCREEN -->
 <section id="loginScreen">
   <div class="login-card">
     <div class="login-icon">🔧</div>
@@ -286,6 +306,7 @@
   </div>
 </section>
 
+<!-- MAIN APP -->
 <div id="appScreen" class="hidden">
   <header class="topbar">
     <div>
@@ -296,6 +317,7 @@
   </header>
 
   <main class="container">
+    <!-- TAB: REPAIRS -->
     <section id="tabRepairs">
       <div class="card">
         <div class="summary-grid" id="summaryGrid"></div>
@@ -317,6 +339,7 @@
       <div id="repairsList"></div>
     </section>
 
+    <!-- TAB: PARTS (Admin only) -->
     <section id="tabParts" class="hidden">
       <div class="card">
         <div class="summary-grid" style="grid-template-columns: 1fr 1fr;">
@@ -329,11 +352,26 @@
             <div class="stat-val green" id="partsTotalValue">0 ₴</div>
           </div>
         </div>
+        <div class="row-2-eq" style="margin-bottom:8px;">
+          <select id="partCategoryFilter">
+            <option value="all">Усі категорії</option>
+            <option value="АКБ">АКБ</option>
+            <option value="Скло для переклею">Скло для переклею</option>
+            <option value="Дисплеї">Дисплеї</option>
+            <option value="Камери та скло">Камери та скло</option>
+            <option value="Інше">Інше</option>
+          </select>
+          <select id="partLayoutMode">
+            <option value="groups">Групи по категоріях</option>
+            <option value="flat">Один список</option>
+          </select>
+        </div>
         <button id="btnAddPart" class="btn btn-primary btn-block" type="button">+ Додати запчастину</button>
       </div>
       <div id="partsList"></div>
     </section>
 
+    <!-- TAB: BACKUP / SHEETS (Admin only) -->
     <section id="tabBackup" class="hidden">
       <div class="card">
         <h3 style="margin:0 0 8px;">Синхронізація з Google Sheets</h3>
@@ -375,6 +413,7 @@
   </nav>
 </div>
 
+<!-- REPAIR MODAL -->
 <div id="repairModal" class="modal-backdrop hidden">
   <div class="modal">
     <div class="modal-head">
@@ -462,6 +501,7 @@
   </div>
 </div>
 
+<!-- PART MODAL -->
 <div id="partModal" class="modal-backdrop hidden">
   <div class="modal">
     <div class="modal-head">
@@ -470,6 +510,16 @@
     </div>
     <form id="partForm">
       <input type="hidden" id="partId" />
+      <div class="form-group">
+        <label for="partCategory">Категорія</label>
+        <select id="partCategory">
+          <option value="АКБ">АКБ</option>
+          <option value="Скло для переклею">Скло для переклею</option>
+          <option value="Дисплеї">Дисплеї</option>
+          <option value="Камери та скло">Камери та скло</option>
+          <option value="Інше">Інше</option>
+        </select>
+      </div>
       <div class="form-group">
         <label for="partName">Назва запчастини</label>
         <input id="partName" type="text" required placeholder="Наприклад, Дисплей OLED" />
@@ -581,10 +631,46 @@
 
   const DEMO_DATA = {
     parts: [
-      { id: "p1", name: "Дисплей OLED", model: "iPhone 13 Pro", qty: 2, price: 3800 },
-      { id: "p2", name: "АКБ", model: "iPhone 14 Pro", qty: 4, price: 550 },
-      { id: "p3", name: "Заднє скло", model: "iPhone 13", qty: 3, price: 220 },
-      { id: "p4", name: "Скло камери", model: "iPhone 15 Pro", qty: 1, price: 90 }
+      { id: "p1", category: "Дисплеї", name: "Дисплей OLED", model: "iPhone 13 Pro", qty: 2, price: 3800 },
+      { id: "p2", category: "АКБ", name: "АКБ", model: "iPhone 14 Pro", qty: 4, price: 550 },
+      { id: "p3", category: "Камери та скло", name: "Заднє скло", model: "iPhone 13", qty: 3, price: 220 },
+      { id: "p4", category: "Камери та скло", name: "Скло камери", model: "iPhone 15 Pro", qty: 1, price: 90 },
+      { id: "bat-12", category: "АКБ", name: "АКБ", model: "iPhone 12", qty: 0, price: 1250 },
+      { id: "bat-12pro", category: "АКБ", name: "АКБ", model: "iPhone 12 Pro", qty: 0, price: 1250 },
+      { id: "bat-12promax", category: "АКБ", name: "АКБ", model: "iPhone 12 Pro Max", qty: 0, price: 1350 },
+      { id: "bat-13", category: "АКБ", name: "АКБ", model: "iPhone 13", qty: 0, price: 1250 },
+      { id: "bat-13pro", category: "АКБ", name: "АКБ", model: "iPhone 13 Pro", qty: 0, price: 1350 },
+      { id: "bat-13promax", category: "АКБ", name: "АКБ", model: "iPhone 13 Pro Max", qty: 0, price: 1400 },
+      { id: "bat-14", category: "АКБ", name: "АКБ", model: "iPhone 14", qty: 0, price: 1250 },
+      { id: "bat-14plus", category: "АКБ", name: "АКБ", model: "iPhone 14 Plus", qty: 0, price: 1350 },
+      { id: "bat-14pro", category: "АКБ", name: "АКБ", model: "iPhone 14 Pro", qty: 0, price: 1450 },
+      { id: "bat-14promax", category: "АКБ", name: "АКБ", model: "iPhone 14 Pro Max", qty: 0, price: 1500 },
+      { id: "bat-15", category: "АКБ", name: "АКБ", model: "iPhone 15", qty: 0, price: 1350 },
+      { id: "bat-15plus", category: "АКБ", name: "АКБ", model: "iPhone 15 Plus", qty: 0, price: 1350 },
+      { id: "bat-15pro", category: "АКБ", name: "АКБ", model: "iPhone 15 Pro", qty: 0, price: 1400 },
+      { id: "bat-15promax", category: "АКБ", name: "АКБ", model: "iPhone 15 Pro Max", qty: 0, price: 1450 },
+      { id: "bat-16", category: "АКБ", name: "АКБ", model: "iPhone 16", qty: 0, price: 1250 },
+      { id: "bat-16plus", category: "АКБ", name: "АКБ", model: "iPhone 16 Plus", qty: 0, price: 1300 },
+      { id: "bat-16pro", category: "АКБ", name: "АКБ", model: "iPhone 16 Pro", qty: 0, price: 1300 },
+      { id: "bat-16promax", category: "АКБ", name: "АКБ", model: "iPhone 16 Pro Max", qty: 0, price: 1400 },
+      { id: "gls-12", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 12", qty: 0, price: 1600 },
+      { id: "gls-12pro", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 12 Pro", qty: 0, price: 1600 },
+      { id: "gls-12promax", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 12 Pro Max", qty: 0, price: 1800 },
+      { id: "gls-13", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 13", qty: 0, price: 1900 },
+      { id: "gls-13pro", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 13 Pro", qty: 0, price: 2000 },
+      { id: "gls-13promax", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 13 Pro Max", qty: 0, price: 2000 },
+      { id: "gls-14", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 14", qty: 0, price: 2000 },
+      { id: "gls-14plus", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 14 Plus", qty: 0, price: 2000 },
+      { id: "gls-14pro", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 14 Pro", qty: 0, price: 2100 },
+      { id: "gls-14promax", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 14 Pro Max", qty: 0, price: 2400 },
+      { id: "gls-15", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 15", qty: 0, price: 2500 },
+      { id: "gls-15plus", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 15 Plus", qty: 0, price: 2500 },
+      { id: "gls-15pro", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 15 Pro", qty: 0, price: 3100 },
+      { id: "gls-15promax", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 15 Pro Max", qty: 0, price: 3600 },
+      { id: "gls-16", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 16", qty: 0, price: 0 },
+      { id: "gls-16plus", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 16 Plus", qty: 0, price: 0 },
+      { id: "gls-16pro", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 16 Pro", qty: 0, price: 0 },
+      { id: "gls-16promax", category: "Скло для переклею", name: "Скло для переклею", model: "iPhone 16 Pro Max", qty: 0, price: 0 },
     ],
     repairs: [
       {
@@ -628,13 +714,19 @@
     clientFilter: "all",
     statusFilter: "all",
     search: "",
+    partCategoryFilter: "all",
+    partLayoutMode: "groups",
     modalComp: [],
     modalServices: [],
     modalParts: []
   };
 
-  function todayStr() { return new Date().toISOString().slice(0, 10); }
-  function uid(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+  function todayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+  function uid(prefix) {
+    return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  }
   function escapeHtml(str) {
     return String(str == null ? "" : str)
       .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
@@ -666,16 +758,22 @@
     saveState();
   }
   function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ repairs: state.repairs, parts: state.parts })); }
-    catch (e) {}
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ repairs: state.repairs, parts: state.parts }));
+    } catch (e) {}
   }
+
   function calcRepair(r) {
     const work = (r.services || []).reduce((s, x) => s + (Number(x.price) || 0), 0);
     const cost = (r.usedParts || []).reduce((s, x) => s + ((Number(x.cost) || 0) * (Number(x.qty) || 1)), 0);
     return { work, cost, profit: work - cost };
   }
-  function shortModelKey(modelStr) { return String(modelStr || "").replace(/^iPhone\s*/i, "").trim(); }
 
+  function shortModelKey(modelStr) {
+    return String(modelStr || "").replace(/^iPhone\s*/i, "").trim();
+  }
+
+  /* Login / Logout */
   async function handleLogin() {
     const pass = document.getElementById("loginPassword").value.trim();
     const errEl = document.getElementById("loginError");
@@ -696,7 +794,9 @@
         }
         state.currentUser = data.user;
         state.repairs = Array.isArray(data.repairs) ? data.repairs : [];
-        if (data.user.role === "admin") state.parts = Array.isArray(data.parts) ? data.parts : [];
+        if (data.user.role === "admin") {
+          state.parts = Array.isArray(data.parts) ? data.parts : [];
+        }
         saveState();
         enterApp();
         return;
@@ -750,9 +850,12 @@
 
     if (tab === "repairs") renderRepairs();
     if (tab === "parts") renderParts();
-    if (tab === "backup") document.getElementById("sheetsUrlInput").value = getSheetsUrl();
+    if (tab === "backup") {
+      document.getElementById("sheetsUrlInput").value = getSheetsUrl();
+    }
   }
 
+  /* Render Repairs */
   function getVisibleRepairsBase() {
     if (!state.currentUser) return [];
     if (state.currentUser.role === "admin") return state.repairs;
@@ -783,12 +886,13 @@
 
   function renderFilters() {
     const cRow = document.getElementById("clientFilterRow");
-    cRow.innerHTML = ["all", "Андрій", "Артем"].map(c =>
+    const clients = ["all", "Андрій", "Артем"];
+    cRow.innerHTML = clients.map(c =>
       `<button type="button" class="chip ${state.clientFilter === c ? "active" : ""}" data-client-filter="${c}">${c === "all" ? "Всі клієнти" : c}</button>`
     ).join("");
 
     const sRow = document.getElementById("statusFilterRow");
-    sRow.innerHTML = ["all"].concat(ORDER_STATUSES).map(st =>
+    sRow.innerHTML = [`all`].concat(ORDER_STATUSES).map(st =>
       `<button type="button" class="chip ${state.statusFilter === st ? "active" : ""}" data-status-filter="${escapeHtml(st)}">${st === "all" ? "Всі статуси" : escapeHtml(st)}</button>`
     ).join("");
   }
@@ -806,8 +910,13 @@
 
     const q = state.search.trim().toLowerCase();
     let filtered = base.slice();
-    if (isAdmin && state.clientFilter !== "all") filtered = filtered.filter(r => r.client === state.clientFilter);
-    if (state.statusFilter !== "all") filtered = filtered.filter(r => r.orderStatus === state.statusFilter);
+
+    if (isAdmin && state.clientFilter !== "all") {
+      filtered = filtered.filter(r => r.client === state.clientFilter);
+    }
+    if (state.statusFilter !== "all") {
+      filtered = filtered.filter(r => r.orderStatus === state.statusFilter);
+    }
 
     if (q) {
       filtered = filtered.filter(r =>
@@ -821,14 +930,24 @@
     }
 
     const container = document.getElementById("repairsList");
-    if (!filtered.length) { container.innerHTML = `<div class="empty">Записів не знайдено</div>`; return; }
+    if (!filtered.length) {
+      container.innerHTML = `<div class="empty">Записів не знайдено</div>`;
+      return;
+    }
 
     container.innerHTML = filtered.map(r => {
       const f = calcRepair(r);
       const stCls = STATUS_CLASS[r.orderStatus] || "st-wait";
       const fromOtherTab = q && ((state.archiveView === "active" && r.paid) || (state.archiveView === "archive" && !r.paid));
-      const servicesHtml = (r.services || []).map(s => `<span class="tag service">${escapeHtml(s.name)} — ${Number(s.price) || 0} ₴</span>`).join("");
-      const partsHtml = isAdmin ? (r.usedParts || []).map(p => `<span class="tag part">${escapeHtml(p.name)} ×${Number(p.qty) || 1} (${Number(p.cost) || 0} ₴)</span>`).join("") : "";
+
+      const servicesHtml = (r.services || []).map(s =>
+        `<span class="tag service">${escapeHtml(s.name)} — ${Number(s.price) || 0} ₴</span>`
+      ).join("");
+
+      const partsHtml = isAdmin ? (r.usedParts || []).map(p =>
+        `<span class="tag part">${escapeHtml(p.name)} ×${Number(p.qty) || 1} (${Number(p.cost) || 0} ₴)</span>`
+      ).join("") : "";
+
       const compText = (r.completeness || []).join(", ") + (r.completenessNote ? ` (${r.completenessNote})` : "");
 
       return `
@@ -852,53 +971,94 @@
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
               ${isAdmin
-                ? `<select class="status-select ${stCls}" data-inline-status="${r.id}">${ORDER_STATUSES.map(st => `<option value="${escapeHtml(st)}" ${r.orderStatus === st ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}</select>
+                ? `<select class="status-select ${stCls}" data-inline-status="${r.id}">
+                    ${ORDER_STATUSES.map(st => `<option value="${escapeHtml(st)}" ${r.orderStatus === st ? "selected" : ""}>${escapeHtml(st)}</option>`).join("")}
+                   </select>
                    <button type="button" class="pay-btn ${r.paid ? "paid" : "unpaid"}" data-toggle-pay="${r.id}">${r.paid ? "Оплачено" : "Не оплачено"}</button>`
-                : `<span class="status-select ${stCls}">${escapeHtml(r.orderStatus)}</span><span class="pay-btn ${r.paid ? "paid" : "unpaid"}">${r.paid ? "Оплачено" : "Не оплачено"}</span>`
+                : `<span class="status-select ${stCls}">${escapeHtml(r.orderStatus)}</span>
+                   <span class="pay-btn ${r.paid ? "paid" : "unpaid"}">${r.paid ? "Оплачено" : "Не оплачено"}</span>`
               }
             </div>
           </div>
-          ${isAdmin ? `<div class="card-actions"><button type="button" class="btn btn-light btn-sm" data-edit-repair="${r.id}">Редагувати</button><button type="button" class="btn btn-light btn-sm" style="color:var(--danger);" data-del-repair="${r.id}">Видалити</button></div>` : ""}
+          ${isAdmin ? `
+          <div class="card-actions">
+            <button type="button" class="btn btn-light btn-sm" data-edit-repair="${r.id}">Редагувати</button>
+            <button type="button" class="btn btn-light btn-sm" style="color:var(--danger);" data-del-repair="${r.id}">Видалити</button>
+          </div>` : ""}
         </div>
       `;
     }).join("");
   }
 
+  /* Render Parts */
+  const PART_CATEGORIES = ["АКБ", "Скло для переклею", "Дисплеї", "Камери та скло", "Інше"];
+  function detectPartCategory(p) {
+    if (p && PART_CATEGORIES.includes(p.category)) return p.category;
+    const n = String((p && p.name) || "").toLowerCase();
+    if (n.includes("акб") || n.includes("батаре")) return "АКБ";
+    if (n.includes("перекле")) return "Скло для переклею";
+    if (n.includes("дисплей") || n.includes("екран") || n.includes("oled")) return "Дисплеї";
+    if (n.includes("камер") || n.includes("лінз")) return "Камери та скло";
+    return "Інше";
+  }
+  function renderPartCard(p) {
+    const low = Number(p.qty) <= 1;
+    const cat = detectPartCategory(p);
+    return `<div class="card" style="${low ? "border:1.5px solid var(--danger);" : ""}"><div class="repair-head"><div><div style="font-weight:700; font-size:15px;">${escapeHtml(p.name)} <span class="imei-badge">${escapeHtml(cat)}</span></div><div style="font-size:13px; color:var(--muted);">${escapeHtml(p.model || "Універсальна")} · ${Number(p.price) || 0} ₴ / шт</div></div><div style="display:flex; align-items:center; gap:6px;"><button type="button" class="btn btn-light btn-sm" data-part-dec="${p.id}">−</button><b style="min-width:24px; text-align:center; color:${low ? "var(--danger)" : "var(--text)"};">${Number(p.qty) || 0}</b><button type="button" class="btn btn-light btn-sm" data-part-inc="${p.id}">+</button></div></div><div class="card-actions"><button type="button" class="btn btn-light btn-sm" data-edit-part="${p.id}">Редагувати</button><button type="button" class="btn btn-light btn-sm" style="color:var(--danger);" data-del-part="${p.id}">Видалити</button></div></div>`;
+  }
   function renderParts() {
-    document.getElementById("partsTotalCount").textContent = state.parts.length;
-    const totalVal = state.parts.reduce((s, p) => s + ((Number(p.qty) || 0) * (Number(p.price) || 0)), 0);
+    const filtered = state.partCategoryFilter === "all"
+      ? state.parts
+      : state.parts.filter(p => detectPartCategory(p) === state.partCategoryFilter);
+    document.getElementById("partsTotalCount").textContent = filtered.length;
+    const totalVal = filtered.reduce((s, p) => s + ((Number(p.qty) || 0) * (Number(p.price) || 0)), 0);
     document.getElementById("partsTotalValue").textContent = totalVal + " ₴";
     const list = document.getElementById("partsList");
-    if (!state.parts.length) { list.innerHTML = `<div class="empty">Склад порожній</div>`; return; }
-    list.innerHTML = state.parts.map(p => {
-      const low = Number(p.qty) <= 1;
-      return `<div class="card" style="${low ? "border:1.5px solid var(--danger);" : ""}"><div class="repair-head"><div><div style="font-weight:700; font-size:15px;">${escapeHtml(p.name)}</div><div style="font-size:13px; color:var(--muted);">${escapeHtml(p.model || "Універсальна")} · ${Number(p.price) || 0} ₴ / шт</div></div><div style="display:flex; align-items:center; gap:6px;"><button type="button" class="btn btn-light btn-sm" data-part-dec="${p.id}">−</button><b style="min-width:24px; text-align:center; color:${low ? "var(--danger)" : "var(--text)"};">${Number(p.qty) || 0}</b><button type="button" class="btn btn-light btn-sm" data-part-inc="${p.id}">+</button></div></div><div class="card-actions"><button type="button" class="btn btn-light btn-sm" data-edit-part="${p.id}">Редагувати</button><button type="button" class="btn btn-light btn-sm" style="color:var(--danger);" data-del-part="${p.id}">Видалити</button></div></div>`;
-    }).join("");
+    if (!filtered.length) { list.innerHTML = `<div class="empty">У цій категорії запчастин немає</div>`; return; }
+    if (state.partLayoutMode === "flat") { list.innerHTML = filtered.map(renderPartCard).join(""); return; }
+    const catsToShow = state.partCategoryFilter === "all" ? PART_CATEGORIES : [state.partCategoryFilter];
+    list.innerHTML = catsToShow.map(cat => {
+      const items = filtered.filter(p => detectPartCategory(p) === cat);
+      if (!items.length) return "";
+      const sum = items.reduce((s, p) => s + ((Number(p.qty) || 0) * (Number(p.price) || 0)), 0);
+      return `<div class="cat-group"><div class="cat-header"><span>${escapeHtml(cat)} (${items.length})</span><span>${sum} ₴</span></div>${items.map(renderPartCard).join("")}</div>`;
+    }).join("") || `<div class="empty">Склад порожній</div>`;
   }
 
+  /* Repair Modal */
   function initSelects() {
-    document.getElementById("repModel").innerHTML = MODELS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
-    document.getElementById("repOrderStatus").innerHTML = ORDER_STATUSES.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join("");
-    document.getElementById("servicePresetRow").innerHTML = SERVICE_PRESETS.map((pr, idx) => `<button type="button" class="chip" data-preset-idx="${idx}">${escapeHtml(pr.name)}</button>`).join("");
+    const modelSel = document.getElementById("repModel");
+    modelSel.innerHTML = MODELS.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`).join("");
+    const stSel = document.getElementById("repOrderStatus");
+    stSel.innerHTML = ORDER_STATUSES.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join("");
+    const presetRow = document.getElementById("servicePresetRow");
+    presetRow.innerHTML = SERVICE_PRESETS.map((pr, idx) =>
+      `<button type="button" class="chip" data-preset-idx="${idx}">${escapeHtml(pr.name)}</button>`
+    ).join("");
   }
 
   function openRepairModal(repairId) {
-    const r = repairId ? state.repairs.find(x => x.id === repairId) : null;
-    document.getElementById("repairModalTitle").textContent = r ? "Редагувати ремонт" : "Новий ремонт";
+    const isEdit = Boolean(repairId);
+    const r = isEdit ? state.repairs.find(x => x.id === repairId) : null;
+    document.getElementById("repairModalTitle").textContent = isEdit ? "Редагувати ремонт" : "Новий ремонт";
     document.getElementById("repId").value = r ? r.id : "";
-    if (r && MODELS.includes(r.model)) {
-      document.getElementById("repModel").value = r.model;
-      document.getElementById("customModelWrap").classList.add("hidden");
-      document.getElementById("repCustomModel").value = "";
-    } else if (r) {
-      document.getElementById("repModel").value = "Інша модель";
-      document.getElementById("customModelWrap").classList.remove("hidden");
-      document.getElementById("repCustomModel").value = r.model || "";
+
+    if (r) {
+      if (MODELS.includes(r.model)) {
+        document.getElementById("repModel").value = r.model;
+        document.getElementById("customModelWrap").classList.add("hidden");
+        document.getElementById("repCustomModel").value = "";
+      } else {
+        document.getElementById("repModel").value = "Інша модель";
+        document.getElementById("customModelWrap").classList.remove("hidden");
+        document.getElementById("repCustomModel").value = r.model || "";
+      }
     } else {
       document.getElementById("repModel").value = "iPhone 13";
       document.getElementById("customModelWrap").classList.add("hidden");
       document.getElementById("repCustomModel").value = "";
     }
+
     document.getElementById("repImei").value = r ? (r.imei || "") : "";
     document.getElementById("repClient").value = r ? (r.client || "Андрій") : "Андрій";
     document.getElementById("repDate").value = r ? (r.date || todayStr()) : todayStr();
@@ -906,25 +1066,62 @@
     document.getElementById("repCompNote").value = r ? (r.completenessNote || "") : "";
     document.getElementById("repOrderStatus").value = r ? (r.orderStatus || "Очікує") : "Очікує";
     document.getElementById("repPaid").value = r && r.paid ? "true" : "false";
+
     state.modalComp = r && Array.isArray(r.completeness) ? r.completeness.slice() : [];
     state.modalServices = r && Array.isArray(r.services) ? r.services.map(x => ({ ...x })) : [];
     state.modalParts = r && Array.isArray(r.usedParts) ? r.usedParts.map(x => ({ ...x })) : [];
-    renderCompChips(); renderServiceRows(); renderPartRows(); updateCalc();
+
+    renderCompChips();
+    renderServiceRows();
+    renderPartRows();
+    updateCalc();
     document.getElementById("repairModal").classList.remove("hidden");
   }
 
   function renderCompChips() {
-    document.getElementById("compChips").innerHTML = COMPLETENESS_ITEMS.map(item => `<button type="button" class="comp-chip ${state.modalComp.includes(item) ? "active" : ""}" data-comp="${item}">${item}</button>`).join("");
-  }
-  function renderServiceRows() {
-    document.getElementById("servicesContainer").innerHTML = state.modalServices.map((s, i) => `<div class="item-row"><input type="text" placeholder="Послуга" value="${escapeHtml(s.name)}" data-srv-name="${i}" /><input type="number" min="0" placeholder="₴" value="${s.price === "" ? "" : Number(s.price)}" data-srv-price="${i}" /><button type="button" class="icon-del" data-srv-del="${i}">×</button></div>`).join("");
-  }
-  function renderPartRows() {
-    document.getElementById("usedPartsContainer").innerHTML = state.modalParts.map((p, i) => p.fromStock
-      ? `<div class="part-row"><select data-up-stock="${i}"><option value="">Оберіть запчастину</option>${state.parts.map(sp => `<option value="${sp.id}" ${p.partId === sp.id ? "selected" : ""}>${escapeHtml(sp.name)} (${escapeHtml(sp.model)}) — ${sp.qty} шт / ${sp.price} ₴</option>`).join("")}</select><input type="number" min="1" value="${Number(p.qty) || 1}" data-up-qty="${i}" /><input type="number" min="0" value="${Number(p.cost) || 0}" data-up-cost="${i}" /><button type="button" class="icon-del" data-up-del="${i}">×</button></div>`
-      : `<div class="part-row"><input type="text" placeholder="Назва запчастини" value="${escapeHtml(p.name)}" data-up-name="${i}" /><input type="number" min="1" value="${Number(p.qty) || 1}" data-up-qty="${i}" /><input type="number" min="0" placeholder="Ціна" value="${Number(p.cost) || 0}" data-up-cost="${i}" /><button type="button" class="icon-del" data-up-del="${i}">×</button></div>`
+    document.getElementById("compChips").innerHTML = COMPLETENESS_ITEMS.map(item =>
+      `<button type="button" class="comp-chip ${state.modalComp.includes(item) ? "active" : ""}" data-comp="${item}">${item}</button>`
     ).join("");
   }
+
+  function renderServiceRows() {
+    const c = document.getElementById("servicesContainer");
+    c.innerHTML = state.modalServices.map((s, i) => `
+      <div class="item-row">
+        <input type="text" placeholder="Послуга" value="${escapeHtml(s.name)}" data-srv-name="${i}" />
+        <input type="number" min="0" placeholder="₴" value="${s.price === "" ? "" : Number(s.price)}" data-srv-price="${i}" />
+        <button type="button" class="icon-del" data-srv-del="${i}">×</button>
+      </div>
+    `).join("");
+  }
+
+  function renderPartRows() {
+    const c = document.getElementById("usedPartsContainer");
+    c.innerHTML = state.modalParts.map((p, i) => {
+      if (p.fromStock) {
+        return `
+          <div class="part-row">
+            <select data-up-stock="${i}">
+              <option value="">Оберіть запчастину</option>
+              ${state.parts.map(sp => `<option value="${sp.id}" ${p.partId === sp.id ? "selected" : ""}>${escapeHtml(sp.name)} (${escapeHtml(sp.model)}) — ${sp.qty} шт / ${sp.price} ₴</option>`).join("")}
+            </select>
+            <input type="number" min="1" value="${Number(p.qty) || 1}" data-up-qty="${i}" />
+            <input type="number" min="0" value="${Number(p.cost) || 0}" data-up-cost="${i}" />
+            <button type="button" class="icon-del" data-up-del="${i}">×</button>
+          </div>
+        `;
+      }
+      return `
+        <div class="part-row">
+          <input type="text" placeholder="Назва запчастини" value="${escapeHtml(p.name)}" data-up-name="${i}" />
+          <input type="number" min="1" value="${Number(p.qty) || 1}" data-up-qty="${i}" />
+          <input type="number" min="0" placeholder="Ціна" value="${Number(p.cost) || 0}" data-up-cost="${i}" />
+          <button type="button" class="icon-del" data-up-del="${i}">×</button>
+        </div>
+      `;
+    }).join("");
+  }
+
   function updateCalc() {
     const work = state.modalServices.reduce((s, x) => s + (Number(x.price) || 0), 0);
     const cost = state.modalParts.reduce((s, x) => s + ((Number(x.cost) || 0) * (Number(x.qty) || 1)), 0);
@@ -932,31 +1129,63 @@
     document.getElementById("calcCost").textContent = cost + " ₴";
     document.getElementById("calcProfit").textContent = (work - cost) + " ₴";
   }
+
   function returnStockForParts(usedParts) {
-    (usedParts || []).forEach(up => { if (up.partId) { const p = state.parts.find(x => x.id === up.partId); if (p) p.qty = (Number(p.qty) || 0) + (Number(up.qty) || 1); } });
+    (usedParts || []).forEach(up => {
+      if (up.partId) {
+        const p = state.parts.find(x => x.id === up.partId);
+        if (p) p.qty = (Number(p.qty) || 0) + (Number(up.qty) || 1);
+      }
+    });
   }
   function deductStockForParts(usedParts) {
-    (usedParts || []).forEach(up => { if (up.partId) { const p = state.parts.find(x => x.id === up.partId); if (p) p.qty = Math.max(0, (Number(p.qty) || 0) - (Number(up.qty) || 1)); } });
+    (usedParts || []).forEach(up => {
+      if (up.partId) {
+        const p = state.parts.find(x => x.id === up.partId);
+        if (p) p.qty = Math.max(0, (Number(p.qty) || 0) - (Number(up.qty) || 1));
+      }
+    });
   }
 
+  /* Save Repair */
   function saveRepair(e) {
     e.preventDefault();
     const id = document.getElementById("repId").value;
     const modelSel = document.getElementById("repModel").value;
     const model = modelSel === "Інша модель" ? (document.getElementById("repCustomModel").value.trim() || "Інша модель") : modelSel;
+
     const cleanServices = state.modalServices.filter(s => s.name.trim() !== "").map(s => ({ name: s.name.trim(), price: Number(s.price) || 0 }));
-    const cleanParts = state.modalParts.filter(p => (p.name || "").trim() !== "" || p.partId).map(p => ({ partId: p.partId || "", name: p.name || "Запчастина", qty: Number(p.qty) || 1, cost: Number(p.cost) || 0 }));
+    const cleanParts = state.modalParts.filter(p => (p.name || "").trim() !== "" || p.partId).map(p => ({
+      partId: p.partId || "",
+      name: p.name || "Запчастина",
+      qty: Number(p.qty) || 1,
+      cost: Number(p.cost) || 0
+    }));
+
     const item = {
-      id: id || uid("r"), date: document.getElementById("repDate").value || todayStr(), model,
-      imei: document.getElementById("repImei").value.trim(), client: document.getElementById("repClient").value,
-      issue: document.getElementById("repIssue").value.trim(), completeness: state.modalComp.slice(),
-      completenessNote: document.getElementById("repCompNote").value.trim(), services: cleanServices, usedParts: cleanParts,
-      orderStatus: document.getElementById("repOrderStatus").value, paid: document.getElementById("repPaid").value === "true"
+      id: id || uid("r"),
+      date: document.getElementById("repDate").value || todayStr(),
+      model: model,
+      imei: document.getElementById("repImei").value.trim(),
+      client: document.getElementById("repClient").value,
+      issue: document.getElementById("repIssue").value.trim(),
+      completeness: state.modalComp.slice(),
+      completenessNote: document.getElementById("repCompNote").value.trim(),
+      services: cleanServices,
+      usedParts: cleanParts,
+      orderStatus: document.getElementById("repOrderStatus").value,
+      paid: document.getElementById("repPaid").value === "true"
     };
+
     if (id) {
       const idx = state.repairs.findIndex(x => x.id === id);
-      if (idx !== -1) { returnStockForParts(state.repairs[idx].usedParts); state.repairs[idx] = item; }
-    } else state.repairs.unshift(item);
+      if (idx !== -1) {
+        returnStockForParts(state.repairs[idx].usedParts);
+        state.repairs[idx] = item;
+      }
+    } else {
+      state.repairs.unshift(item);
+    }
     deductStockForParts(item.usedParts);
     saveState();
     document.getElementById("repairModal").classList.add("hidden");
@@ -964,10 +1193,12 @@
     showToast(item.paid ? "Збережено (в архів)" : "Ремонт збережено");
   }
 
+  /* Part Modal */
   function openPartModal(partId) {
     const p = partId ? state.parts.find(x => x.id === partId) : null;
     document.getElementById("partModalTitle").textContent = p ? "Редагувати запчастину" : "Нова запчастина";
     document.getElementById("partId").value = p ? p.id : "";
+    document.getElementById("partCategory").value = p ? detectPartCategory(p) : (state.partCategoryFilter !== "all" ? state.partCategoryFilter : "АКБ");
     document.getElementById("partName").value = p ? p.name : "";
     document.getElementById("partModel").value = p ? p.model : "";
     document.getElementById("partQty").value = p ? p.qty : 1;
@@ -979,29 +1210,41 @@
     e.preventDefault();
     const id = document.getElementById("partId").value;
     const item = {
-      id: id || uid("p"), name: document.getElementById("partName").value.trim(),
-      model: document.getElementById("partModel").value.trim(), qty: Number(document.getElementById("partQty").value) || 0,
+      id: id || uid("p"), category: document.getElementById("partCategory").value, name: document.getElementById("partName").value.trim(),
+      model: document.getElementById("partModel").value.trim(),
+      qty: Number(document.getElementById("partQty").value) || 0,
       price: Number(document.getElementById("partPrice").value) || 0
     };
-    if (id) { const idx = state.parts.findIndex(x => x.id === id); if (idx !== -1) state.parts[idx] = item; }
-    else state.parts.unshift(item);
+    if (id) {
+      const idx = state.parts.findIndex(x => x.id === id);
+      if (idx !== -1) state.parts[idx] = item;
+    } else {
+      state.parts.unshift(item);
+    }
     saveState();
     document.getElementById("partModal").classList.add("hidden");
     renderParts();
     showToast("Запчастину збережено");
   }
 
+  /* Google Sheets Sync */
   async function pushToSheets() {
     const url = getSheetsUrl();
     const st = document.getElementById("sheetsStatus");
     if (!url) { st.textContent = "Спочатку введіть і збережіть URL /exec"; return; }
     st.textContent = "Відправлення...";
     try {
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ repairs: state.repairs, parts: state.parts }) });
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ repairs: state.repairs, parts: state.parts })
+      });
       const data = await res.json();
       st.textContent = data.ok ? `Синхронізовано: ремонтів ${data.countRepairs}, запчастин ${data.countParts}` : ("Помилка: " + data.error);
       showToast(data.ok ? "Відправлено в Sheets" : "Помилка синхронізації");
-    } catch (e) { st.textContent = "Помилка мережі або доступу до скрипта"; }
+    } catch (e) {
+      st.textContent = "Помилка мережі або доступу до скрипта";
+    }
   }
 
   async function pullFromSheets() {
@@ -1016,28 +1259,62 @@
       const data = await res.json();
       if (!data.ok) { st.textContent = "Помилка: " + data.error; return; }
       state.repairs = Array.isArray(data.repairs) ? data.repairs : [];
-      if (data.user.role === "admin") state.parts = Array.isArray(data.parts) ? data.parts : [];
+      if (data.user.role === "admin") {
+        state.parts = Array.isArray(data.parts) ? data.parts : [];
+      }
       saveState();
       st.textContent = `Завантажено: ремонтів ${state.repairs.length}, запчастин ${state.parts.length}`;
       showToast("Оновлено з Sheets");
-    } catch (e) { st.textContent = "Помилка мережі або доступу до скрипта"; }
+    } catch (e) {
+      st.textContent = "Помилка мережі або доступу до скрипта";
+    }
   }
 
+  /* Event Wiring */
   document.addEventListener("DOMContentLoaded", function () {
-    loadState(); initSelects();
+    loadState();
+    initSelects();
+
     document.getElementById("btnLogin").addEventListener("click", handleLogin);
-    document.getElementById("loginPassword").addEventListener("keydown", e => { if (e.key === "Enter") handleLogin(); });
+    document.getElementById("loginPassword").addEventListener("keydown", function (e) {
+      if (e.key === "Enter") handleLogin();
+    });
     document.getElementById("btnLogout").addEventListener("click", logout);
-    document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; renderRepairs(); });
+
+    document.getElementById("searchInput").addEventListener("input", function (e) {
+      state.search = e.target.value;
+      renderRepairs();
+    });
+
     document.getElementById("fabAddRepair").addEventListener("click", () => openRepairModal(null));
     document.getElementById("btnAddPart").addEventListener("click", () => openPartModal(null));
-    document.getElementById("repModel").addEventListener("change", e => document.getElementById("customModelWrap").classList.toggle("hidden", e.target.value !== "Інша модель"));
-    document.getElementById("btnAddServiceRow").addEventListener("click", () => { state.modalServices.push({ name: "", price: "" }); renderServiceRows(); updateCalc(); });
-    document.getElementById("btnAddStockPartRow").addEventListener("click", () => { state.modalParts.push({ fromStock: true, partId: "", name: "", qty: 1, cost: 0 }); renderPartRows(); updateCalc(); });
-    document.getElementById("btnAddManualPartRow").addEventListener("click", () => { state.modalParts.push({ fromStock: false, partId: "", name: "", qty: 1, cost: 0 }); renderPartRows(); updateCalc(); });
+    document.getElementById("partCategoryFilter").addEventListener("change", e => { state.partCategoryFilter = e.target.value; renderParts(); });
+    document.getElementById("partLayoutMode").addEventListener("change", e => { state.partLayoutMode = e.target.value; renderParts(); });
+
+    document.getElementById("repModel").addEventListener("change", function (e) {
+      document.getElementById("customModelWrap").classList.toggle("hidden", e.target.value !== "Інша модель");
+    });
+
+    document.getElementById("btnAddServiceRow").addEventListener("click", function () {
+      state.modalServices.push({ name: "", price: "" });
+      renderServiceRows();
+      updateCalc();
+    });
+    document.getElementById("btnAddStockPartRow").addEventListener("click", function () {
+      state.modalParts.push({ fromStock: true, partId: "", name: "", qty: 1, cost: 0 });
+      renderPartRows();
+      updateCalc();
+    });
+    document.getElementById("btnAddManualPartRow").addEventListener("click", function () {
+      state.modalParts.push({ fromStock: false, partId: "", name: "", qty: 1, cost: 0 });
+      renderPartRows();
+      updateCalc();
+    });
+
     document.getElementById("repairForm").addEventListener("submit", saveRepair);
     document.getElementById("partForm").addEventListener("submit", savePart);
-    document.getElementById("btnSaveSheetsUrl").addEventListener("click", () => {
+
+    document.getElementById("btnSaveSheetsUrl").addEventListener("click", function () {
       const val = document.getElementById("sheetsUrlInput").value.trim();
       localStorage.setItem(SHEETS_URL_KEY, val);
       document.getElementById("sheetsStatus").textContent = "URL збережено";
@@ -1045,70 +1322,178 @@
     });
     document.getElementById("btnPushSheets").addEventListener("click", pushToSheets);
     document.getElementById("btnPullSheets").addEventListener("click", pullFromSheets);
-    document.getElementById("btnExportJson").addEventListener("click", () => {
+
+    document.getElementById("btnExportJson").addEventListener("click", function () {
       const blob = new Blob([JSON.stringify({ repairs: state.repairs, parts: state.parts }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "crm_backup_" + todayStr() + ".json"; a.click();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "crm_backup_" + todayStr() + ".json";
+      a.click();
     });
-    document.getElementById("importJsonInput").addEventListener("change", e => {
-      const file = e.target.files[0]; if (!file) return;
+    document.getElementById("importJsonInput").addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
-        try { const data = JSON.parse(reader.result); state.repairs = Array.isArray(data.repairs) ? data.repairs : []; state.parts = Array.isArray(data.parts) ? data.parts : []; saveState(); showToast("Бекап імпортовано"); }
-        catch (err) { showToast("Помилка JSON"); }
+      reader.onload = function () {
+        try {
+          const data = JSON.parse(reader.result);
+          state.repairs = Array.isArray(data.repairs) ? data.repairs : [];
+          state.parts = Array.isArray(data.parts) ? data.parts : [];
+          saveState();
+          showToast("Бекап імпортовано");
+        } catch (err) {
+          showToast("Помилка JSON");
+        }
       };
       reader.readAsText(file);
     });
-    document.getElementById("btnResetDemo").addEventListener("click", () => {
+    document.getElementById("btnResetDemo").addEventListener("click", function () {
       if (!confirm("Скинути всі локальні дані до демо-версії?")) return;
       state.repairs = JSON.parse(JSON.stringify(DEMO_DATA.repairs));
       state.parts = JSON.parse(JSON.stringify(DEMO_DATA.parts));
-      saveState(); showToast("Демо-дані відновлено");
+      saveState();
+      showToast("Демо-дані відновлено");
     });
 
-    document.addEventListener("click", e => {
-      const t = e.target.closest("button"); if (!t) return;
+    /* Global click delegation */
+    document.addEventListener("click", function (e) {
+      const t = e.target.closest("button");
+      if (!t) return;
+
       if (t.dataset.tab) switchTab(t.dataset.tab);
-      if (t.dataset.profitMode) { state.profitMode = t.dataset.profitMode; document.querySelectorAll("[data-profit-mode]").forEach(b => b.classList.toggle("active", b === t)); renderRepairs(); }
-      if (t.dataset.archiveView) { state.archiveView = t.dataset.archiveView; document.querySelectorAll("[data-archive-view]").forEach(b => b.classList.toggle("active", b === t)); renderRepairs(); }
-      if (t.dataset.clientFilter) { state.clientFilter = t.dataset.clientFilter; renderRepairs(); }
-      if (t.dataset.statusFilter) { state.statusFilter = t.dataset.statusFilter; renderRepairs(); }
-      if (t.dataset.closeModal) document.getElementById(t.dataset.closeModal).classList.add("hidden");
-      if (t.dataset.comp) { const val = t.dataset.comp; state.modalComp = state.modalComp.includes(val) ? state.modalComp.filter(x => x !== val) : state.modalComp.concat(val); renderCompChips(); }
+
+      if (t.dataset.profitMode) {
+        state.profitMode = t.dataset.profitMode;
+        document.querySelectorAll("[data-profit-mode]").forEach(b => b.classList.toggle("active", b === t));
+        renderRepairs();
+      }
+      if (t.dataset.archiveView) {
+        state.archiveView = t.dataset.archiveView;
+        document.querySelectorAll("[data-archive-view]").forEach(b => b.classList.toggle("active", b === t));
+        renderRepairs();
+      }
+      if (t.dataset.clientFilter) {
+        state.clientFilter = t.dataset.clientFilter;
+        renderRepairs();
+      }
+      if (t.dataset.statusFilter) {
+        state.statusFilter = t.dataset.statusFilter;
+        renderRepairs();
+      }
+      if (t.dataset.closeModal) {
+        document.getElementById(t.dataset.closeModal).classList.add("hidden");
+      }
+      if (t.dataset.comp) {
+        const val = t.dataset.comp;
+        if (state.modalComp.includes(val)) state.modalComp = state.modalComp.filter(x => x !== val);
+        else state.modalComp.push(val);
+        renderCompChips();
+      }
       if (t.dataset.presetIdx !== undefined) {
         const pr = SERVICE_PRESETS[Number(t.dataset.presetIdx)];
-        const price = pr.dynamic ? (pr.dynamic[shortModelKey(document.getElementById("repModel").value)] ?? "") : pr.price;
-        state.modalServices.push({ name: pr.name, price }); renderServiceRows(); updateCalc();
+        let price = "";
+        if (pr.dynamic) {
+          const mk = shortModelKey(document.getElementById("repModel").value);
+          price = pr.dynamic[mk] !== undefined ? pr.dynamic[mk] : "";
+        } else {
+          price = pr.price;
+        }
+        state.modalServices.push({ name: pr.name, price: price });
+        renderServiceRows();
+        updateCalc();
       }
-      if (t.dataset.srvDel !== undefined) { state.modalServices.splice(Number(t.dataset.srvDel), 1); renderServiceRows(); updateCalc(); }
-      if (t.dataset.upDel !== undefined) { state.modalParts.splice(Number(t.dataset.upDel), 1); renderPartRows(); updateCalc(); }
-      if (t.dataset.togglePay) { const r = state.repairs.find(x => x.id === t.dataset.togglePay); if (r) { r.paid = !r.paid; saveState(); renderRepairs(); showToast(r.paid ? "Переміщено в архів" : "Повернуто в активні"); } }
+      if (t.dataset.srvDel !== undefined) {
+        state.modalServices.splice(Number(t.dataset.srvDel), 1);
+        renderServiceRows();
+        updateCalc();
+      }
+      if (t.dataset.upDel !== undefined) {
+        state.modalParts.splice(Number(t.dataset.upDel), 1);
+        renderPartRows();
+        updateCalc();
+      }
+      if (t.dataset.togglePay) {
+        const r = state.repairs.find(x => x.id === t.dataset.togglePay);
+        if (r) {
+          r.paid = !r.paid;
+          saveState();
+          renderRepairs();
+          showToast(r.paid ? "Переміщено в архів" : "Повернуто в активні");
+        }
+      }
       if (t.dataset.editRepair) openRepairModal(t.dataset.editRepair);
       if (t.dataset.delRepair) {
         if (!confirm("Видалити цей ремонт?")) return;
         const idx = state.repairs.findIndex(x => x.id === t.dataset.delRepair);
-        if (idx !== -1) { returnStockForParts(state.repairs[idx].usedParts); state.repairs.splice(idx, 1); saveState(); renderRepairs(); showToast("Видалено"); }
+        if (idx !== -1) {
+          returnStockForParts(state.repairs[idx].usedParts);
+          state.repairs.splice(idx, 1);
+          saveState();
+          renderRepairs();
+          showToast("Видалено");
+        }
       }
-      if (t.dataset.partInc) { const p = state.parts.find(x => x.id === t.dataset.partInc); if (p) { p.qty = (Number(p.qty) || 0) + 1; saveState(); renderParts(); } }
-      if (t.dataset.partDec) { const p = state.parts.find(x => x.id === t.dataset.partDec); if (p) { p.qty = Math.max(0, (Number(p.qty) || 0) - 1); saveState(); renderParts(); } }
+      if (t.dataset.partInc) {
+        const p = state.parts.find(x => x.id === t.dataset.partInc);
+        if (p) { p.qty = (Number(p.qty) || 0) + 1; saveState(); renderParts(); }
+      }
+      if (t.dataset.partDec) {
+        const p = state.parts.find(x => x.id === t.dataset.partDec);
+        if (p) { p.qty = Math.max(0, (Number(p.qty) || 0) - 1); saveState(); renderParts(); }
+      }
       if (t.dataset.editPart) openPartModal(t.dataset.editPart);
-      if (t.dataset.delPart) { if (!confirm("Видалити запчастину?")) return; state.parts = state.parts.filter(x => x.id !== t.dataset.delPart); saveState(); renderParts(); }
+      if (t.dataset.delPart) {
+        if (!confirm("Видалити запчастину?")) return;
+        state.parts = state.parts.filter(x => x.id !== t.dataset.delPart);
+        saveState();
+        renderParts();
+      }
     });
 
-    document.addEventListener("input", e => {
+    /* Global input/change delegation */
+    document.addEventListener("input", function (e) {
       const el = e.target;
-      if (el.dataset.srvName !== undefined) state.modalServices[Number(el.dataset.srvName)].name = el.value;
-      if (el.dataset.srvPrice !== undefined) { state.modalServices[Number(el.dataset.srvPrice)].price = el.value; updateCalc(); }
-      if (el.dataset.upName !== undefined) state.modalParts[Number(el.dataset.upName)].name = el.value;
-      if (el.dataset.upQty !== undefined) { state.modalParts[Number(el.dataset.upQty)].qty = Number(el.value) || 1; updateCalc(); }
-      if (el.dataset.upCost !== undefined) { state.modalParts[Number(el.dataset.upCost)].cost = Number(el.value) || 0; updateCalc(); }
+      if (el.dataset.srvName !== undefined) {
+        state.modalServices[Number(el.dataset.srvName)].name = el.value;
+      }
+      if (el.dataset.srvPrice !== undefined) {
+        state.modalServices[Number(el.dataset.srvPrice)].price = el.value;
+        updateCalc();
+      }
+      if (el.dataset.upName !== undefined) {
+        state.modalParts[Number(el.dataset.upName)].name = el.value;
+      }
+      if (el.dataset.upQty !== undefined) {
+        state.modalParts[Number(el.dataset.upQty)].qty = Number(el.value) || 1;
+        updateCalc();
+      }
+      if (el.dataset.upCost !== undefined) {
+        state.modalParts[Number(el.dataset.upCost)].cost = Number(el.value) || 0;
+        updateCalc();
+      }
     });
 
-    document.addEventListener("change", e => {
+    document.addEventListener("change", function (e) {
       const el = e.target;
-      if (el.dataset.inlineStatus) { const r = state.repairs.find(x => x.id === el.dataset.inlineStatus); if (r) { r.orderStatus = el.value; saveState(); renderRepairs(); showToast("Статус оновлено"); } }
+      if (el.dataset.inlineStatus) {
+        const r = state.repairs.find(x => x.id === el.dataset.inlineStatus);
+        if (r) {
+          r.orderStatus = el.value;
+          saveState();
+          renderRepairs();
+          showToast("Статус оновлено");
+        }
+      }
       if (el.dataset.upStock !== undefined) {
-        const idx = Number(el.dataset.upStock); const sp = state.parts.find(x => x.id === el.value);
-        if (sp) { state.modalParts[idx].partId = sp.id; state.modalParts[idx].name = sp.name + (sp.model ? ` (${sp.model})` : ""); state.modalParts[idx].cost = Number(sp.price) || 0; renderPartRows(); updateCalc(); }
+        const idx = Number(el.dataset.upStock);
+        const sp = state.parts.find(x => x.id === el.value);
+        if (sp) {
+          state.modalParts[idx].partId = sp.id;
+          state.modalParts[idx].name = sp.name + (sp.model ? ` (${sp.model})` : "");
+          state.modalParts[idx].cost = Number(sp.price) || 0;
+          renderPartRows();
+          updateCalc();
+        }
       }
     });
   });
